@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101b18">
+    <title>Trời Việt · Dự báo thời tiết</title>
+    <link rel="stylesheet" href="/weather.css">
+    <script src="/weather.js" defer></script>
+</head>
+<body>
+    <header class="masthead">
+        <div class="shell masthead-inner">
+            <a href="/" class="brand"><span class="brand-mark" aria-hidden="true">☀</span> Trời Việt</a>
+            <span class="masthead-note">Dự báo thời tiết Việt Nam</span>
+        </div>
+    </header>
+    <main class="shell">
+        <div class="toolbar">
+            <h1>Thời tiết</h1>
+            <div class="controls">
+                <div class="city-control">
+                    <label for="city">Thành phố</label>
+                    <select id="city">
+                        <option value="hanoi">Hà Nội</option>
+                        <option value="danang">Đà Nẵng</option>
+                        <option value="hochiminh">TP. Hồ Chí Minh</option>
+                    </select>
+                </div>
+                <button type="button" id="refresh"><span aria-hidden="true">↻</span> Làm mới</button>
+            </div>
+        </div>
+        <p id="status" class="status" role="status" aria-live="polite">Đang tải dữ liệu thời tiết…</p>
+        <noscript><p>Bật JavaScript để xem dữ liệu thời tiết.</p></noscript>
+        <div id="dashboard" hidden>
+            <section class="overview" aria-labelledby="city-name">
+                <div class="current">
+                    <p class="eyebrow">Hiện tại</p>
+                    <h2 id="city-name"></h2>
+                    <div class="temperature-line"><span id="temperature"></span><span class="degree">°C</span></div>
+                    <p id="conditions"></p>
+                    <div id="weather-art" class="weather-art" aria-hidden="true"><span id="current-icon"></span></div>
+                </div>
+                <div class="details">
+                    <h3>Chi tiết thời tiết</h3>
+                    <dl class="metrics">
+                        <div><dt>Cảm giác như</dt><dd id="feels-like"></dd></div>
+                        <div><dt>Độ ẩm</dt><dd id="humidity"></dd></div>
+                        <div><dt>Tốc độ gió</dt><dd id="wind"></dd></div>
+                        <div><dt>Lượng mưa</dt><dd id="rain"></dd></div>
+                    </dl>
+                    <p class="updated">Cập nhật <time id="updated"></time> <span>· Giờ Việt Nam</span></p>
+                </div>
+            </section>
+            <section class="forecast" aria-labelledby="hourly-title">
+                <div class="section-heading">
+                    <h2 id="hourly-title">Dự báo 24 giờ</h2>
+                    <span>Cuộn ngang để xem thêm <span aria-hidden="true">→</span></span>
+                </div>
+                <ul id="hourly" class="hourly" tabindex="0" aria-labelledby="hourly-title"></ul>
+            </section>
+            <section class="forecast" aria-labelledby="daily-title">
+                <div class="section-heading"><h2 id="daily-title">Dự báo 7 ngày</h2></div>
+                <ul id="daily" class="daily" aria-labelledby="daily-title"></ul>
+            </section>
+        </div>
+        <footer>Dữ liệu thời tiết từ <a href="https://open-meteo.com/">Open-Meteo</a>.</footer>
+    </main>
+</body>
+</html>

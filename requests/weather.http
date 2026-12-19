@@ -1,0 +1,21 @@
+@baseUrl = http://localhost:8080
+
+### All available city snapshots — 200
+GET {{baseUrl}}/api/v1/weather
+Accept: application/json
+
+### Hanoi — 200 if collected, 503 otherwise
+GET {{baseUrl}}/api/v1/weather/hanoi
+Accept: application/json
+
+### Da Nang
+GET {{baseUrl}}/api/v1/weather/danang
+Accept: application/json
+
+### Ho Chi Minh City
+GET {{baseUrl}}/api/v1/weather/hochiminh
+Accept: application/json
+
+### Unknown city — 404
+GET {{baseUrl}}/api/v1/weather/unknown
+Accept: application/json
