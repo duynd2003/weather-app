@@ -33,7 +33,11 @@
         <p id="status" class="status" role="status" aria-live="polite">Đang tải dữ liệu thời tiết…</p>
         <noscript><p>Bật JavaScript để xem dữ liệu thời tiết.</p></noscript>
         <div id="dashboard" hidden>
-            <section class="overview" aria-labelledby="city-name">
+            <section id="forecast-summary" class="forecast-summary" aria-labelledby="forecast-city" hidden>
+                <h2 id="forecast-city"></h2>
+                <p class="updated">Phát hành <time id="issued"></time> · Giờ Việt Nam</p>
+            </section>
+            <section id="current-overview" class="overview" aria-labelledby="city-name">
                 <div class="current">
                     <p class="eyebrow">Hiện tại</p>
                     <h2 id="city-name"></h2>
@@ -49,22 +53,24 @@
                         <div><dt>Tốc độ gió</dt><dd id="wind"></dd></div>
                         <div><dt>Lượng mưa</dt><dd id="rain"></dd></div>
                     </dl>
-                    <p class="updated">Cập nhật <time id="updated"></time> <span>· Giờ Việt Nam</span></p>
+
                 </div>
             </section>
-            <section class="forecast" aria-labelledby="hourly-title">
+            <section id="hourly-section" class="forecast" aria-labelledby="hourly-title">
                 <div class="section-heading">
-                    <h2 id="hourly-title">Dự báo 24 giờ</h2>
+                    <h2 id="hourly-title">Dự báo theo giờ</h2>
                     <span>Cuộn ngang để xem thêm <span aria-hidden="true">→</span></span>
                 </div>
                 <ul id="hourly" class="hourly" tabindex="0" aria-labelledby="hourly-title"></ul>
             </section>
             <section class="forecast" aria-labelledby="daily-title">
-                <div class="section-heading"><h2 id="daily-title">Dự báo 7 ngày</h2></div>
+                <div class="section-heading"><h2 id="daily-title">Dự báo theo ngày</h2></div>
                 <ul id="daily" class="daily" aria-labelledby="daily-title"></ul>
             </section>
         </div>
-        <footer>Dữ liệu thời tiết từ <a href="https://open-meteo.com/">Open-Meteo</a>.</footer>
+        <footer id="source" hidden>
+            Dữ liệu thời tiết từ <a id="source-link"></a> · Đã tải <time id="updated"></time> (giờ Việt Nam)
+        </footer>
     </main>
 </body>
 </html>

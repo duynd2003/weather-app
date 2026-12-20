@@ -1,12 +1,15 @@
 package com.example.weather.config;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.*;
-import org.springframework.boot.context.properties.ConfigurationProperties;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Positive;
 import org.hibernate.validator.constraints.time.DurationMin;
+import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
-import java.net.URI;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
@@ -14,29 +17,21 @@ import java.util.List;
 @Validated
 @ConfigurationProperties("weather")
 public record WeatherProperties(
-        @NotNull @Valid Provider provider,
+        @NotNull @Valid Browser browser,
         @NotNull @Valid Collection collection,
         @NotNull @Valid Storage storage,
         @NotEmpty List<@NotNull @Valid City> cities) {
 
-    @AssertTrue(message = "City IDs must be unique")
-    public boolean isCityIdsUnique() {
-        return cities == null || cities.stream().filter(java.util.Objects::nonNull)
-                .map(City::id).distinct().count() == cities.size();
-    }
-
-    public record Provider(
-            @NotNull URI baseUrl,
-            @NotNull @DurationMin(millis = 1) Duration connectTimeout,
-            @NotNull @DurationMin(millis = 1) Duration readTimeout) {
-
-        @AssertTrue(message = "Provider base URL must be an absolute HTTP(S) URL without query or fragment")
-        public boolean isHttpBaseUrl() {
-            return baseUrl != null && baseUrl.getHost() != null
-                    && ("https".equalsIgnoreCase(baseUrl.getScheme()) || "http".equalsIgnoreCase(baseUrl.getScheme()))
-                    && baseUrl.getRawQuery() == null && baseUrl.getRawFragment() == null;
+    public WeatherProperties {
+        if (cities != null && cities.stream().map(City::id).distinct().count() != cities.size()) {
+            throw new IllegalArgumentException("City IDs must be unique");
         }
     }
+
+    public record Browser(
+            String binary, Path driver, boolean noSandbox,
+            @NotNull @DurationMin(millis = 1) Duration pageTimeout,
+            @NotNull @DurationMin(millis = 1) Duration forecastTimeout) {}
 
     public record Collection(boolean enabled, @NotNull @DurationMin(millis = 1) Duration fixedDelay) {}
 
@@ -44,7 +39,5 @@ public record WeatherProperties(
 
     public record City(
             @NotBlank @Pattern(regexp = "[a-z0-9-]+") String id,
-            @NotBlank String name,
-            @NotNull @DecimalMin("-90") @DecimalMax("90") Double latitude,
-            @NotNull @DecimalMin("-180") @DecimalMax("180") Double longitude) {}
+            @NotBlank String name, @NotNull @Positive Integer wmoId) {}
 }

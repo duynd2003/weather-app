@@ -1,4 +1,5 @@
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 :root {
     color-scheme: dark;
     font-family: "Segoe UI", system-ui, sans-serif;
@@ -128,4 +129,11 @@ footer a { color: var(--accent); }
     .daily li { grid-template-columns: minmax(78px, 1fr) minmax(55px, 1fr) minmax(79px, auto); font-size: .84rem; gap: 5px; }
     .daily .day-condition { grid-column: 1 / 3; grid-row: 2; color: var(--muted); }
     .daily .range { grid-column: 3; grid-row: 1 / 3; }
+}
+
+.forecast-summary { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+.forecast-summary .updated { margin-top: 6px; }
+.daily .day-without-rain { grid-template-columns: minmax(90px, 1fr) minmax(90px, 1.6fr) minmax(80px, 1fr); }
+@media (max-width: 480px) {
+    .daily .day-without-rain { grid-template-columns: minmax(78px, 1fr) minmax(35px, 1fr) minmax(79px, auto); }
 }

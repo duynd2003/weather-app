@@ -10,25 +10,22 @@ spring:
       accept-float-as-int: false
       fail-on-trailing-tokens: true
 weather:
-  provider:
-    base-url: https://api.open-meteo.com
-    connect-timeout: 3s
-    read-timeout: 5s
+  browser:
+    no-sandbox: false
+    page-timeout: 20s
+    forecast-timeout: 15s
   collection:
     enabled: true
-    fixed-delay: 30m
+    fixed-delay: 6h
   storage:
     directory: data
   cities:
     - id: hanoi
       name: Hà Nội
-      latitude: 21.0285
-      longitude: 105.8542
+      wmo-id: 308
     - id: danang
       name: Đà Nẵng
-      latitude: 16.0544
-      longitude: 108.2022
+      wmo-id: 656
     - id: hochiminh
       name: TP.HCM
-      latitude: 10.8231
-      longitude: 106.6297
+      wmo-id: 309

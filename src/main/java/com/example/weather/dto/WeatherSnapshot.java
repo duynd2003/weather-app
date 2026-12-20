@@ -1,5 +1,6 @@
 package com.example.weather.dto;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 
@@ -9,14 +10,16 @@ import java.util.List;
 
 public record WeatherSnapshot(
         @NotBlank String cityId, @NotBlank String cityName, @NotBlank String source,
-        @NotNull Instant fetchedAt, @NotBlank String timezone, @NotNull @Valid Current current,
-        @NotNull @Size(min = HOURS, max = HOURS) List<@NotNull @Valid Hour> hourlyForecast,
-        @NotNull @Size(min = DAYS, max = DAYS) List<@NotNull @Valid Day> dailyForecast) {
+        @NotNull Instant fetchedAt, @NotBlank String timezone, @Valid Current current,
+        @NotNull List<@NotNull @Valid Hour> hourlyForecast,
+        @NotEmpty List<@NotNull @Valid Day> dailyForecast,
+        @JsonInclude(JsonInclude.Include.NON_NULL) Instant forecastIssuedAt) {
 
     public static final int HOURS = 24;
     public static final int DAYS = 7;
     public static final String TIMEZONE = "Asia/Ho_Chi_Minh";
     public static final String SOURCE = "Open-Meteo";
+    public static final String WMO_SOURCE = "WMO World Weather Information Service";
 
     public record Current(
             @NotNull Instant weatherTime, @NotNull @Positive Integer intervalSeconds,
@@ -45,9 +48,9 @@ public record WeatherSnapshot(
 
     public record Day(
             @NotNull LocalDate date, @NotNull Double maxTemperatureCelsius, @NotNull Double minTemperatureCelsius,
-            @NotNull @DecimalMin("0") @DecimalMax("100") Double maxPrecipitationProbabilityPercent,
-            @NotNull Integer weatherCode, @NotNull Instant sunrise, @NotNull Instant sunset,
-            @NotNull Double maxUvIndex) {
+            @DecimalMin("0") @DecimalMax("100") Double maxPrecipitationProbabilityPercent,
+            Integer weatherCode, Instant sunrise, Instant sunset, Double maxUvIndex,
+            @JsonInclude(JsonInclude.Include.NON_NULL) String condition) {
         public Day {
             requireFinite(maxTemperatureCelsius, minTemperatureCelsius, maxPrecipitationProbabilityPercent, maxUvIndex);
         }

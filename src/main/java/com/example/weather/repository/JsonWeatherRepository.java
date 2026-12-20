@@ -66,9 +66,16 @@ public class JsonWeatherRepository {
 
     private boolean isValid(City city, WeatherSnapshot snapshot) {
         if (snapshot == null || !city.id().equals(snapshot.cityId())
-                || !WeatherSnapshot.SOURCE.equals(snapshot.source())
                 || !WeatherSnapshot.TIMEZONE.equals(snapshot.timezone())
                 || !validator.validate(snapshot).isEmpty()) {
+            return false;
+        }
+        if (WeatherSnapshot.WMO_SOURCE.equals(snapshot.source())) {
+            return isWmoForecast(snapshot);
+        }
+        if (!WeatherSnapshot.SOURCE.equals(snapshot.source()) || snapshot.current() == null
+                || snapshot.hourlyForecast().size() != WeatherSnapshot.HOURS
+                || snapshot.dailyForecast().size() != WeatherSnapshot.DAYS) {
             return false;
         }
         var localTime = snapshot.current().weatherTime().atZone(ZoneId.of(WeatherSnapshot.TIMEZONE));
@@ -80,9 +87,31 @@ public class JsonWeatherRepository {
         }
         var firstDay = localTime.toLocalDate();
         for (int i = 0; i < WeatherSnapshot.DAYS; i++) {
-            if (!firstDay.plusDays(i).equals(snapshot.dailyForecast().get(i).date())) {
+            var day = snapshot.dailyForecast().get(i);
+            if (!firstDay.plusDays(i).equals(day.date()) || day.weatherCode() == null
+                    || day.maxPrecipitationProbabilityPercent() == null || day.sunrise() == null
+                    || day.sunset() == null || day.maxUvIndex() == null) {
                 return false;
             }
+        }
+        return true;
+    }
+
+    private boolean isWmoForecast(WeatherSnapshot snapshot) {
+        if (snapshot.current() != null || !snapshot.hourlyForecast().isEmpty() || snapshot.forecastIssuedAt() == null) {
+            return false;
+        }
+        var issueDate = snapshot.forecastIssuedAt().atZone(ZoneId.of(WeatherSnapshot.TIMEZONE)).toLocalDate();
+        var previous = issueDate.minusDays(1);
+        for (var day : snapshot.dailyForecast()) {
+            if (!day.date().isAfter(previous) || day.date().isAfter(issueDate.plusDays(14))
+                    || day.minTemperatureCelsius() > day.maxTemperatureCelsius()
+                    || day.condition() == null || day.condition().isBlank()
+                    || day.weatherCode() != null || day.maxPrecipitationProbabilityPercent() != null
+                    || day.sunrise() != null || day.sunset() != null || day.maxUvIndex() != null) {
+                return false;
+            }
+            previous = day.date();
         }
         return true;
     }

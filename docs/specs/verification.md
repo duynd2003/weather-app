@@ -41,3 +41,17 @@ The live check exercised the shortened interval. The 30-minute default was verif
 | Container (AC-18) | `docker build -t weather-app:local .` and Docker Desktop on Linux/amd64. Ran with `PORT=10000`, a mapped loopback port, and mounted storage at `/var/data/weather`. | Image built successfully. The container served the dashboard, assets and API and collected all three city snapshots. A replacement container using the same mounted directory served those snapshots with collection disabled. All three file hashes matched. |
 
 The [Render instructions](../../README.md#deploy-to-render) specify a single Docker Web Service. No Render service was created during this local verification.
+
+## WMO HTML collection and disk cache
+
+Verified on 2026-12-19. Earlier checks above describe prior releases.
+
+| Check | Evidence |
+|---|---|
+| Build and offline tests | `mvn clean verify -B -ntp` with Maven 3.9.9 and Java 21.0.5 returned BUILD SUCCESS. 10 tests passed with none skipped. The workspace Maven installation failed to launch, so the final build used a separate Maven distribution checked against Maven Central's SHA-512 value. |
+| Collection contracts | Synthetic rendered HTML with a fixed clock verified 1 and 3 daily rows, year rollover, Celsius data, condition text and the source issue timestamp. The mocked browser verified that an unusable page or timeout preserves the previous file, continues the other cities and closes Chromium. |
+| Disk cache | A fresh WMO snapshot skipped the browser entirely. With two fresh city files and one missing file, the collector visited only the missing city. After expiry, the collection attempted each due city. |
+| API and legacy storage | Tests checked 200, 404 and 503, unchanged old JSON output and atomic failure cleanup. API reads did not open a browser. |
+| Live local smoke | Ran the packaged JAR on port 18127 against the WMO site using a separate storage directory. All three city endpoints and the list returned 200, and an unknown city returned 404. Each city had five daily rows. Edge at 375 px verified city selection, source attribution, issue time, hidden unavailable panels, refresh, and no horizontal overflow. |
+| Docker and restart | `docker build -t weather-app:wmo-final .` succeeded. A container with a 512 MiB memory limit and `PORT=10000` crawled five days per city. A replacement container mounted the same directory, logged `Reusing recent WMO forecasts from disk`, and served all three forecasts. All three JSON files had identical SHA-256 hashes before and after replacement. |
+| Render | The new revision was not deployed from this workspace. The public URL check for the existing service timed out. End-to-end validation on Render is pending. |

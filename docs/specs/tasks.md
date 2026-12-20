@@ -28,3 +28,10 @@ Dependency order: T0 -> T1 -> T2 -> T3 -> T4 -> T5 -> T6 -> T7. Tests can be wri
 - [x] T9: Implement the static Vietnamese dashboard with city selection, forecasts, refresh and request states.
 - [x] T10: Add `PORT` configuration, Dockerfile, .dockerignore and Render instructions in README.
 - [x] T11: Run the existing Maven checks and smoke test the dashboard, API and container where available. Record actual results and blockers in verification.md.
+
+## WMO collection
+
+- [x] T12: Confirm WMO city pages and rendered forecast data and approve a variable forecast count.
+- [x] T13: Crawl rendered WMO forecasts and preserve old snapshots through the existing API.
+- [x] T14: Adapt dashboard and Docker to WMO and verify offline, locally, and in a container.
+- [ ] T15: Deploy the WMO revision to Render and verify the three public city responses.

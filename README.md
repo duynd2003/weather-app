@@ -1,10 +1,10 @@
 # Weather App
 
-Weather App collects current weather, 24 hourly forecasts and 7 daily forecasts for Hà Nội, Đà Nẵng and TP.HCM. It keeps one JSON snapshot per city in `data/`. Collection starts automatically and waits 30 minutes after each cycle finishes. If collection fails, the app keeps serving the last valid snapshot from disk.
+Weather App collects daily forecasts from the WMO World Weather Information Service pages for Hà Nội, Đà Nẵng and TP.HCM. It keeps one JSON snapshot per city in `data/` and runs at startup and six hours after each completed cycle. The dashboard displays the forecast count provided by WMO. If a restart finds a WMO snapshot younger than the configured interval on disk, the crawler reuses that file. Refresh reads local files. Existing Open-Meteo files remain available with their original attribution until successfully replaced.
 
 ## Run and test
 
-Use Java 21 and Maven. From the project directory:
+Use Java 21 and Maven. Local live collection also needs Chrome or Chromium. Selenium Manager can find a driver for Chrome. Set `WEATHER_BROWSER_BINARY` and `WEATHER_BROWSER_DRIVER` if using a different installation. From the project directory:
 
 ```bash
 mvn clean verify
@@ -18,14 +18,14 @@ Open `http://localhost:8080` for the Vietnamese dashboard. It displays the lates
 | `GET /api/v1/weather` | `200` with available snapshots, or `[]` if none are available |
 | `GET /api/v1/weather/{cityId}` | `200` with a saved snapshot, `404` for an unknown city, or `503` for a configured city without a readable snapshot |
 
-The default IDs are `hanoi`, `danang` and `hochiminh`. The API reads files only, so GET requests cannot trigger a new forecast fetch. Configuration for the cities, provider URL, timeouts, scheduling and storage lives in [application.yml](src/main/resources/application.yml). To start without contacting the provider, run the packaged JAR with `--weather.collection.enabled=false`.
+The default IDs are `hanoi`, `danang` and `hochiminh`. The API reads files only, so GET requests cannot trigger a new forecast fetch. Configuration for the cities, WMO IDs, browser timeouts, scheduling and storage lives in [application.yml](src/main/resources/application.yml). To start without contacting the provider, run the packaged JAR with `--weather.collection.enabled=false`.
 
-Automated tests mock the provider and use synthetic fixtures in temporary storage. See [verification.md](docs/specs/verification.md) for observed results.
+Automated tests mock the browser and use synthetic rendered HTML and legacy JSON fixtures in temporary storage. See [verification.md](docs/specs/verification.md) for observed results.
 
 
 ## Docker
 
-Build and run the same JAR and static dashboard in one container:
+Build and run the same JAR and static dashboard in one container. The image includes Chromium and ChromeDriver:
 
 ```sh
 docker build -t weather-app .
@@ -46,7 +46,7 @@ See the Render guides for [Docker deploys](https://render.com/docs/docker), [Web
 
 ## Weather data attribution
 
-Weather data by [Open-Meteo](https://open-meteo.com/). This app selects and reformats forecast data from the provider. See the [Open-Meteo API documentation and data license](https://open-meteo.com/en/docs) and [API usage and pricing](https://open-meteo.com/en/pricing) for the conditions that apply to your use.
+Forecast data from [WMO World Weather Information Service](https://worldweather.wmo.int/), following its [forecast data guidelines](https://worldweather.wmo.int/en/dataguide.html). Previously saved snapshots identify [Open-Meteo](https://open-meteo.com/) as their source.
 
 ## Specification
 

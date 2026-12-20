@@ -75,31 +75,53 @@ function dailyItem(day) {
     const [label, icon] = weather(day.weatherCode);
     const item = document.createElement("li");
     const condition = element("span", "", "day-condition");
-    condition.append(forecastIcon(icon, null, "day-icon"), element("span", label));
+    if (day.weatherCode != null) condition.append(forecastIcon(icon, null, "day-icon"));
+    condition.append(element("span", day.condition ?? label));
     const range = element("span", "", "range");
     range.append(element("span", number.format(day.minTemperatureCelsius) + "°", "low"),
         element("strong", number.format(day.maxTemperatureCelsius) + "°"));
     range.title = "Nhiệt độ thấp nhất và cao nhất";
-    item.append(timeLabel(day.date, dayFormat), condition, rainChance(day.maxPrecipitationProbabilityPercent), range);
+    item.append(timeLabel(day.date, dayFormat), condition);
+    if (day.maxPrecipitationProbabilityPercent == null) {
+        item.classList.add("day-without-rain");
+    } else {
+        item.append(rainChance(day.maxPrecipitationProbabilityPercent));
+    }
+    item.append(range);
     return item;
 }
 
 function render(snapshot) {
     const set = (id, text) => { document.getElementById(id).textContent = text; };
     const current = snapshot.current;
-    const [label, icon] = weather(current.weatherCode, current.isDay);
-    set("city-name", snapshot.cityName);
-    set("temperature", number.format(current.temperatureCelsius));
-    set("conditions", label);
-    set("current-icon", icon);
-    set("feels-like", number.format(current.feelsLikeCelsius) + " °C");
-    set("humidity", number.format(current.humidityPercent) + "%");
-    set("wind", number.format(current.windSpeedKmh) + " km/h");
-    set("rain", number.format(current.precipitationMm) + " mm");
+    document.querySelector("#current-overview").hidden = !current;
+    document.querySelector("#forecast-summary").hidden = !snapshot.forecastIssuedAt;
+    if (snapshot.forecastIssuedAt) {
+        set("forecast-city", snapshot.cityName);
+        const issued = document.querySelector("#issued");
+        issued.textContent = updatedFormat.format(new Date(snapshot.forecastIssuedAt));
+        issued.dateTime = snapshot.forecastIssuedAt;
+    }
+    if (current) {
+        const [label, icon] = weather(current.weatherCode, current.isDay);
+        set("city-name", snapshot.cityName);
+        set("temperature", number.format(current.temperatureCelsius));
+        set("conditions", label);
+        set("current-icon", icon);
+        set("feels-like", number.format(current.feelsLikeCelsius) + " °C");
+        set("humidity", number.format(current.humidityPercent) + "%");
+        set("wind", number.format(current.windSpeedKmh) + " km/h");
+        set("rain", number.format(current.precipitationMm) + " mm");
+    }
     const updated = document.querySelector("#updated");
     updated.textContent = updatedFormat.format(new Date(snapshot.fetchedAt));
     updated.dateTime = snapshot.fetchedAt;
+    const source = document.querySelector("#source-link");
+    source.textContent = snapshot.source;
+    source.href = snapshot.source === "Open-Meteo" ? "https://open-meteo.com/" : "https://worldweather.wmo.int/";
+    document.querySelector("#source").hidden = false;
     const hourly = document.querySelector("#hourly");
+    document.querySelector("#hourly-section").hidden = snapshot.hourlyForecast.length === 0;
     const daylight = snapshot.dailyForecast.map(day => [Date.parse(day.sunrise), Date.parse(day.sunset)]);
     hourly.replaceChildren(...snapshot.hourlyForecast.map(hour => hourlyItem(hour, daylight)));
     hourly.scrollLeft = 0;
@@ -112,6 +134,7 @@ async function loadWeather() {
     activeRequest = request;
     const selected = city.value;
     dashboard.hidden = shownCity !== selected;
+    document.querySelector("#source").hidden = dashboard.hidden;
     refresh.disabled = true;
     status.removeAttribute("data-error");
     status.textContent = "Đang tải dữ liệu thời tiết…";
